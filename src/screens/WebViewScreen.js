@@ -21,6 +21,9 @@ const WebViewScreen = ({ navigation }) => {
     if (savedUrl !== url) {
       setUrl(savedUrl);
       setIsLoading(true);
+    } else {
+      // URL이 변경되지 않았을 때도 로딩 상태를 false로 설정
+      setIsLoading(false);
     }
   };
 
@@ -29,7 +32,10 @@ const WebViewScreen = ({ navigation }) => {
   };
 
   const handleNavigationStateChange = (navState) => {
-    setIsLoading(navState.loading);
+    // 로딩 상태가 false일 때만 상태를 업데이트하여 중복 호출 방지
+    if (!navState.loading) {
+      setIsLoading(false);
+    }
   };
 
   const handleError = (syntheticEvent) => {
@@ -45,6 +51,8 @@ const WebViewScreen = ({ navigation }) => {
         source={{ uri: url }}
         style={styles.webview}
         onNavigationStateChange={handleNavigationStateChange}
+        onLoadStart={() => setIsLoading(true)}
+        onLoadEnd={() => setIsLoading(false)}
         onError={handleError}
         startInLoadingState={true}
         javaScriptEnabled={true}
